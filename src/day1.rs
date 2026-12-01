@@ -1,4 +1,4 @@
-use std::{cmp::Reverse, collections::HashMap};
+use std::collections::HashMap;
 
 pub fn star1(input: &str) -> anyhow::Result<()> {
     println!(
@@ -13,11 +13,14 @@ pub fn star1(input: &str) -> anyhow::Result<()> {
                 hm
             })
             .into_iter()
-            .collect::<Vec<_>>()
-            .select_nth_unstable_by_key(3, |(_, c)| Reverse(*c))
-            .0
-            .iter()
-            .map(|(v, _)| *v)
+            .fold([(usize::MIN, usize::MIN); 3], |[a, b, c], v| match () {
+                _ if v.1 > a.1 => [v, a, b],
+                _ if v.1 > b.1 => [a, v, b],
+                _ if v.1 > c.1 => [a, b, v],
+                _ => [a, b, c],
+            })
+            .into_iter()
+            .map(|(v, _)| v)
             .product::<usize>()
     );
 
@@ -37,11 +40,14 @@ pub fn star2(input: &str) -> anyhow::Result<()> {
                 hm
             })
             .into_iter()
-            .collect::<Vec<_>>()
-            .select_nth_unstable_by_key(3, |(_, c)| *c)
-            .0
-            .iter()
-            .map(|(v, _)| *v)
+            .fold([(usize::MAX, usize::MAX); 3], |[a, b, c], v| match () {
+                _ if v.1 < a.1 => [v, a, b],
+                _ if v.1 < b.1 => [a, v, b],
+                _ if v.1 < c.1 => [a, b, v],
+                _ => [a, b, c],
+            })
+            .into_iter()
+            .map(|(v, _)| v)
             .product::<usize>()
     );
 
