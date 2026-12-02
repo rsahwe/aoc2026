@@ -3,6 +3,7 @@ use std::{fs, path::PathBuf};
 use clap::{ArgAction, Parser, Subcommand, ValueHint};
 
 mod day1;
+mod day2;
 
 #[derive(Parser, Debug)]
 #[command(version, about = "rsahwe aoc 2026 solutions")]
@@ -18,6 +19,10 @@ enum Days {
     Day1 {
         #[arg(action = ArgAction::Set)]
         star2: bool,
+    },
+    Day2 {
+        #[arg(action = ArgAction::Set)]
+        star2: bool,
     }
 }
 
@@ -29,5 +34,7 @@ fn main() -> anyhow::Result<()> {
     match cli.day {
         Days::Day1 { star2: false } => day1::star1(&input),
         Days::Day1 { star2: true } => day1::star2(&input),
+        Days::Day2 { star2: false } => day2::star1(&input),
+        Days::Day2 { star2: true } => day2::star2(&input),
     }
 }
