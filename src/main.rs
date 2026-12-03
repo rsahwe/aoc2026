@@ -4,6 +4,7 @@ use clap::{ArgAction, Parser, Subcommand, ValueHint};
 
 mod day1;
 mod day2;
+mod day3;
 
 #[derive(Parser, Debug)]
 #[command(version, about = "rsahwe aoc 2026 solutions")]
@@ -23,6 +24,10 @@ enum Days {
     Day2 {
         #[arg(action = ArgAction::Set)]
         star2: bool,
+    },
+    Day3 {
+        #[arg(action = ArgAction::Set)]
+        star2: bool,
     }
 }
 
@@ -36,5 +41,7 @@ fn main() -> anyhow::Result<()> {
         Days::Day1 { star2: true } => day1::star2(&input),
         Days::Day2 { star2: false } => day2::star1(&input),
         Days::Day2 { star2: true } => day2::star2(&input),
+        Days::Day3 { star2: false } => day3::star1(&input),
+        Days::Day3 { star2: true } => day3::star2(&input),
     }
 }
