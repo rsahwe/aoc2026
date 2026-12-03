@@ -1,18 +1,22 @@
 use std::collections::HashMap;
 
+fn to_hm(input: &str) -> <HashMap<usize, usize> as IntoIterator>::IntoIter {
+    input
+        .lines()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .flat_map(str::parse::<usize>)
+        .fold(HashMap::new(), |mut hm, el| {
+            *hm.entry(el).or_insert(0usize) += 1;
+            hm
+        })
+        .into_iter()
+}
+
 pub fn star1(input: &str) -> anyhow::Result<()> {
     println!(
         "{}",
-        input
-            .lines()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .flat_map(str::parse::<usize>)
-            .fold(HashMap::new(), |mut hm, el| {
-                *hm.entry(el).or_insert(0usize) += 1;
-                hm
-            })
-            .into_iter()
+        to_hm(input)
             .fold([(usize::MIN, usize::MIN); 3], |[a, b, c], v| match () {
                 _ if v.1 > a.1 => [v, a, b],
                 _ if v.1 > b.1 => [a, v, b],
@@ -30,16 +34,7 @@ pub fn star1(input: &str) -> anyhow::Result<()> {
 pub fn star2(input: &str) -> anyhow::Result<()> {
     println!(
         "{}",
-        input
-            .lines()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .flat_map(str::parse::<usize>)
-            .fold(HashMap::new(), |mut hm, el| {
-                *hm.entry(el).or_insert(0usize) += 1;
-                hm
-            })
-            .into_iter()
+        to_hm(input)
             .fold([(usize::MAX, usize::MAX); 3], |[a, b, c], v| match () {
                 _ if v.1 < a.1 => [v, a, b],
                 _ if v.1 < b.1 => [a, v, b],
