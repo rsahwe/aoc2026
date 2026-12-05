@@ -6,6 +6,7 @@ mod day1;
 mod day2;
 mod day3;
 mod day4;
+mod day5;
 
 #[derive(Parser, Debug)]
 #[command(version, about = "rsahwe aoc 2026 solutions")]
@@ -33,6 +34,10 @@ enum Days {
     Day4 {
         #[arg(action = ArgAction::Set)]
         star2: bool,
+    },
+    Day5 {
+        #[arg(action = ArgAction::Set)]
+        star2: bool,
     }
 }
 
@@ -50,5 +55,7 @@ fn main() -> anyhow::Result<()> {
         Days::Day3 { star2: true } => day3::star2(&input),
         Days::Day4 { star2: false } => day4::star1(&input),
         Days::Day4 { star2: true } => day4::star2(&input),
+        Days::Day5 { star2: false } => day5::star1(&input),
+        Days::Day5 { star2: true } => day5::star2(&input),
     }
 }
