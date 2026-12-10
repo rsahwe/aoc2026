@@ -63,7 +63,7 @@ pub fn star2(input: &str) -> anyhow::Result<()> {
     println!("{}", input.trim().split("\n\n").par_bridge().map(|input| {
         let board = read_board(input);
 
-        let robots = board.iter().enumerate().flat_map(|(y, row)| row.iter().enumerate().filter_map(move |(x, el)| (*el == Robot).then_some((x, y)))).collect_vec();
+        let robots = board.iter().enumerate().flat_map(|(y, row)| row.iter().enumerate().filter_map(move |(x, el)| (*el == Robot).then_some((x as u8, y as u8)))).collect_vec();
 
         let mut visited = HashSet::new();
         visited.insert(robots.clone());
@@ -80,10 +80,10 @@ pub fn star2(input: &str) -> anyhow::Result<()> {
                     let nx = x.checked_add_signed(o.0).unwrap();
                     let ny = y.checked_add_signed(o.1).unwrap();
 
-                    match board[ny][nx] {
+                    match board[ny as usize][nx as usize] {
                         Path | Robot => (nx, ny),
                         Safespot => (finish_count += 1, (nx, ny)).1,
-                        Crystal if board[*y][*x] == Safespot => (finish_count += 1, (*x, *y)).1,
+                        Crystal if board[*y as usize][*x as usize] == Safespot => (finish_count += 1, (*x, *y)).1,
                         Crystal => (*x, *y),
                     }
                 }).collect_vec();
