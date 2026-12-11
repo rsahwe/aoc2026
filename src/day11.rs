@@ -1,5 +1,7 @@
 use std::collections::HashSet;
 
+use z3::{Solver, ast::{Bool, Int}};
+
 pub fn star1(input: &str) -> anyhow::Result<()> {
     Ok(println!(
         "{}",
@@ -39,63 +41,40 @@ pub fn star1(input: &str) -> anyhow::Result<()> {
 }
 
 pub fn star2(input: &str) -> anyhow::Result<()> {
-    Ok(println!("{}", input
-        .trim()
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .rev()
-        .fold(HashSet::from([2026]), |accs, l| {
-            let mut new_nums = HashSet::new();
-            let rest = l.split_once("acc = ").unwrap().1;
-            if let Some((op, cond)) = rest.split_once(" if acc ") {
-                let (cop, cnum) = cond.split_once(" ").unwrap();
-                let cnum = cnum.parse::<isize>().unwrap();
-                let (op, num) = if let Some((num, _)) = op.split_once(" - ") {
-                    ("-", num.parse::<isize>().unwrap())
-                } else {
-                    ("+", op.split_once(" + ").unwrap().1.parse::<isize>().unwrap())
-                };
+    let solver = Solver::new();
 
-                for new_num in accs {
-                    if match cop {
-                        ">" => new_num <= cnum,
-                        "<" => new_num >= cnum,
-                        _ => unreachable!(),
-                    } {
-                        new_nums.insert(new_num);
-                    }
-                    let new_num = match op {
-                        "+" => new_num - num,
-                        "-" => num - new_num,
+    let i2026 = Int::new_const("2026");
+
+    solver.assert(input
+            .trim()
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .fold(i2026.clone(), |acc, l| {
+                let rest = l.split_once("acc = ").unwrap().1;
+                if let Some((op, cond)) = rest.split_once(" if acc ") {
+                    let (cop, cnum) = cond.split_once(" ").unwrap();
+                    let cnum = cnum.parse::<i64>().unwrap();
+                    let cval = match cop {
+                        "<" => acc.lt(cnum),
+                        ">" => acc.gt(cnum),
                         _ => unreachable!(),
                     };
-                    if match cop {
-                        ">" => new_num > cnum,
-                        "<" => new_num < cnum,
-                        _ => unreachable!(),
-                    } {
-                        new_nums.insert(new_num);
+                    cval.ite(&if let Some((num, _)) = op.split_once(" - ") {
+                        num.parse::<i64>().unwrap() - &acc
+                    } else {
+                        op.split_once(" + ").unwrap().1.parse::<i64>().unwrap() + &acc
+                    }, &acc)
+                } else {
+                    if let Some((num, _)) = rest.split_once(" - ") {
+                        num.parse::<i64>().unwrap() - acc
+                    } else {
+                        rest.split_once(" + ").unwrap().1.parse::<i64>().unwrap() + acc
                     }
                 }
-            } else {
-                let (op, num) = if let Some((num, _)) = rest.split_once(" - ") {
-                    ("-", num.parse::<isize>().unwrap())
-                } else {
-                    ("+", rest.split_once(" + ").unwrap().1.parse::<isize>().unwrap())
-                };
+            }).eq(2026));
 
-                for new_num in accs {
-                    let new_num = match op {
-                        "+" => new_num - num,
-                        "-" => num - new_num,
-                        _ => unreachable!(),
-                    };
+    println!("{}", solver.into_solutions([i2026], false).map(|i| i[0].as_i64()).collect::<HashSet<_>>().len());
 
-                    new_nums.insert(new_num);
-                }
-            }
-
-            new_nums
-        }).len()))
+    Ok(())
 }
